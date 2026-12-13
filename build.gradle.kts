@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "xyz.phanta.tconmodmod"
-version = "1.0.5"
+version = "1.0.6"
 
 preludeBuild {
     modId = "tconmodmod"
