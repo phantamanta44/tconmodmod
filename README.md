@@ -6,56 +6,56 @@ Allows modpack creators to modify properties of Tinkers' Construct tool modifier
 
 In your `.minecraft/config` folder, create a JSON document called `tconmodmod.json`. The document root should be a `ModifierEntry[]`, the specification for which is as follows:
 
-```
+```ts
 // Represents a single modifier to be mutated
-object ModifierEntry {
-    String? modifier          // Identifier of the modifier to mutate
-    String[]? modifiers       // Alternatively, a list of identifiers to mutate
-    MutationEntry[] mutations // Set of mutations to apply to the modifier
+interface ModifierEntry {
+    modifier?: string          // Identifier of the modifier to mutate
+    modifiers?: string[]       // Alternatively, a list of identifiers to mutate
+    mutations: MutationEntry[] // Set of mutations to apply to the modifier
 }
 ```
 
 The `MutationEntry` objects are specified as follows:
 
-```
+```ts
 // Represents a single mutation to be applied to a modifier
-object MutationEntry {
-    String type  // An identifier for the mutation type
+interface MutationEntry {
+    type: string // An identifier for the mutation type
 }
 
 // Mutates the in-game colour for the modifier
-object ColourMutationEntry : MutationEntry {
-    String type = "colour"
-    String value // A 6-digit hex string for the modifier's colour
+interface ColourMutationEntry extends MutationEntry {
+    type: "colour"
+    value: string // A 6-digit hex string for the modifier's colour
 }
 
 // Mutates the amount of material necessary for one level of the modifier
-object QuantityMutationEntry : MutationEntry {
-    String type = "per_level"
-    Integer value // The amount of material needed for one level of the modifier
+interface QuantityMutationEntry extends MutationEntry {
+    type: "per_level"
+    value: integer // The amount of material needed for one level of the modifier
 }
 
 // Mutates the ingredients used to apply the modifier
-object MaterialMutationEntry : MutationEntry {
-    String type = "material"
-    Ingredient[] value // The set of possible ingredients that can apply the modifier
+interface MaterialMutationEntry extends MutationEntry {
+    type: "material"
+    value: Ingredient[] // The set of possible ingredients that can apply the modifier
 }
 
 // Mutates the maximum number of levels the modifier stacks to
-object MaxLevelMutationEntry : MutationEntry {
-    String type = "max_level"
-    Integer value // The new maximum level the modifier stacks to
+interface MaxLevelMutationEntry extends MutationEntry {
+    type: "max_level"
+    value: integer // The new maximum level the modifier stacks to
 }
 
 // Mutates an embossment such that it ignores the embossment limit
-object UnlimitedEmbossMutationEntry : MutationEntry {
-    String type = "unlimited_emboss"
+interface UnlimitedEmbossMutationEntry extends MutationEntry {
+    type: "unlimited_emboss"
 }
 
 // Mutates the way a modifier consumes modifier slots
-object ModSlotsMutationEntry : MutationEntry {
-    String type = "mod_slots"
-    String value = "none" | "first" | "all" // the way the modifier consumes slots
+interface ModSlotsMutationEntry extends MutationEntry {
+    type: "mod_slots"
+    value: "none" | "first" | "all" // the way the modifier consumes slots
     // "none" -> the modifier consumes no slots
     // "first" -> the modifier consumes only one slot when first applied
     // "all" -> every individual level of the modifier consumes one slot
@@ -64,25 +64,38 @@ object ModSlotsMutationEntry : MutationEntry {
 
 Some mutations (e.g. `material`) require item stack matchers for matching ingredients. Those are specified as follows:
 
-```
+```ts
 // Represents an item stack matcher used for matching recipe ingredients
-object Ingredient {
-    String type     // An identifier for the ingredient type
-    Integer? amount // (Default = 1) The amount of the item needed
-    Integer? value  // (Default = 1) The number of "units" of material applied per amount
+interface Ingredient {
+    type: string    // An identifier for the ingredient type
+    value?: integer // (Default = 1) The number of "units" of material applied per match
 }
 
 // Matches items using the ore dictionary
-object OreDictIngredient : Ingredient {
-    String type = "ore"
-    String ore // The ore dictionary name to match against
+interface OreDictIngredient extends Ingredient {
+    type: "ore"
+    ore: string      // The ore dictionary name to match against
+    amount?: integer // (Default = 1) The amount of the item needed
+    value?: integer  // (Default = 1) The number of "units" of material applied per amount
 }
 
 // Matches items by registry name
-object ItemIngredient : Ingredient {
-    String type = "item"
-    String item   // The matched item's registry name
-    Integer? meta // (Default = 0) The metadata value to match against
+interface ItemIngredient extends Ingredient {
+    type: "item"
+    item: string     // The matched item's registry name
+    amount?: integer // (Default = 1) The amount of the item needed
+    meta?: integer   // (Default = 0) The metadata value to match against
+    value?: integer  // (Default = 1) The number of "units" of material applied per amount
+}
+
+// Matches a combination of several items (like the beheading modifier)
+interface ItemCombinationIngredient extends Ingredient {
+    type: "item_combination"
+    items: {           // the required item combination
+        item: string   // The matched item's registry name
+        meta?: integer // (Default = 0) The metadata value to match against
+    }[],
+    value?: integer    // (Default = 1) The number of "units" of material applied per match
 }
 ```
 

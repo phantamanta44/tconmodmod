@@ -6,6 +6,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.JsonUtils;
 import org.jspecify.annotations.Nullable;
 import slimeknights.mantle.util.RecipeMatch;
 import slimeknights.tconstruct.library.modifiers.Modifier;
@@ -55,26 +56,52 @@ public class MutationMaterial implements MutationStrategy<Modifier> {
     }
 
     @Nullable
-    private static RecipeMatch parseMatcher(JsonObject dto) {
-        String type = dto.get("type").getAsString();
-        int amount = dto.has("amount") ? dto.get("amount").getAsInt() : 1;
-        int value = dto.has("value") ? dto.get("value").getAsInt() : 1;
+    private static RecipeMatch parseMatcher(final JsonObject dto) {
+        final String type = dto.get("type").getAsString();
         switch (type) {
             case "ore":
-                return new RecipeMatch.Oredict(dto.get("ore").getAsString(), amount, value);
-            case "item":
-                String itemName = dto.get("item").getAsString();
-                Item item = Item.getByNameOrId(itemName);
-                if (item != null) {
-                    return new RecipeMatch.Item(
-                            new ItemStack(item, 1, dto.has("meta") ? dto.get("meta").getAsInt() : 0), amount, value);
-                } else {
-                    TconModMod.LOGGER.warn("Unknown item: {}", itemName);
+                return new RecipeMatch.Oredict(
+                        JsonUtils.getString(dto, "ore"),
+                        JsonUtils.getInt(dto, "amount", 1),
+                        JsonUtils.getInt(dto, "value", 1));
+            case "item": {
+                final ItemStack templateStack = parseMatcherStack(dto);
+                if (templateStack == null || templateStack.isEmpty()) return null;
+                return new RecipeMatch.Item(
+                        templateStack,
+                        JsonUtils.getInt(dto, "amount", 1),
+                        JsonUtils.getInt(dto, "value", 1));
+            }
+            case "item_combination": {
+                final JsonArray stacksDto = JsonUtils.getJsonArray(dto, "items");
+                final ItemStack[] stacks = new ItemStack[stacksDto.size()];
+                if (stacks.length == 0) {
+                    TconModMod.LOGGER.warn("Ignoring empty item combination!"); // TODO this message could be better
                     return null;
                 }
+                int i = 0;
+                for (final JsonElement stackDto : stacksDto) {
+                    final ItemStack stack = parseMatcherStack(stackDto.getAsJsonObject());
+                    if (stack == null) return null;
+                    stacks[i++] = stack;
+                }
+                return new RecipeMatch.ItemCombination(JsonUtils.getInt(dto, "value", 1), stacks);
+            }
         }
         TconModMod.LOGGER.warn("Unknown item matcher type: {}", type);
         return null;
+    }
+
+    @Nullable
+    private static ItemStack parseMatcherStack(final JsonObject dto) {
+        final String itemName = JsonUtils.getString(dto, "item");
+        final Item item = Item.getByNameOrId(itemName);
+        if (item != null) {
+            return new ItemStack(item, 1, JsonUtils.getInt(dto, "meta", 0));
+        } else {
+            TconModMod.LOGGER.warn("Unknown item: {}", itemName);
+            return null;
+        }
     }
 
 }
