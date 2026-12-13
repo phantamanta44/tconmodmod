@@ -1,4 +1,4 @@
-@NothingNull
+@NullMarked
 package xyz.phanta.tconmodmod.mutator.impl;
 
-import xyz.phanta.jsr305.NothingNull;
+import org.jspecify.annotations.NullMarked;

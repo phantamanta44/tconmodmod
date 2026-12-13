@@ -3,10 +3,10 @@ package xyz.phanta.tconmodmod.util;
 import c4.conarm.common.armor.modifiers.ModExtraArmorTrait;
 import c4.conarm.lib.ArmoryRegistry;
 import c4.conarm.lib.modifiers.ArmorModifierTrait;
+import org.jspecify.annotations.Nullable;
 import slimeknights.tconstruct.library.modifiers.IModifier;
 import xyz.phanta.tconmodmod.TconModMod;
 
-import javax.annotation.Nullable;
 import java.lang.reflect.Field;
 import java.util.Map;
 import java.util.Objects;

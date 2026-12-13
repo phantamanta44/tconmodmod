@@ -2,7 +2,7 @@ package xyz.phanta.tconmodmod;
 
 import net.minecraftforge.common.config.Config;
 
-@Config(modid = TconModMod.MOD_ID)
+@Config(modid = TMMConsts.MOD_ID)
 public class TMMConfig {
 
     @Config.Comment({

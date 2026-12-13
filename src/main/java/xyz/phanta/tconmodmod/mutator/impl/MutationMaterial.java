@@ -6,13 +6,13 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 import slimeknights.mantle.util.RecipeMatch;
 import slimeknights.tconstruct.library.modifiers.Modifier;
 import xyz.phanta.tconmodmod.TconModMod;
 import xyz.phanta.tconmodmod.mutator.MutationStrategy;
 import xyz.phanta.tconmodmod.util.TconReflect;
 
-import javax.annotation.Nullable;
 import java.util.Collection;
 import java.util.PriorityQueue;
 

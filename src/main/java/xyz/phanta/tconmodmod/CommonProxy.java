@@ -6,6 +6,7 @@ import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
+import org.jspecify.annotations.Nullable;
 import slimeknights.tconstruct.library.TinkerRegistry;
 import slimeknights.tconstruct.library.modifiers.IModifier;
 import slimeknights.tconstruct.tools.modifiers.ModExtraTrait;
@@ -17,7 +18,6 @@ import xyz.phanta.tconmodmod.modifier.ModReinforcedTMM;
 import xyz.phanta.tconmodmod.mutator.ModifierMutator;
 import xyz.phanta.tconmodmod.util.TconReflect;
 
-import javax.annotation.Nullable;
 import java.io.Reader;
 import java.nio.file.Files;
 import java.nio.file.Path;
